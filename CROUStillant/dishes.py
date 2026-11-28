@@ -9,9 +9,10 @@ class DishAnalyser:
     Analyse les libellés de plats bruts avec `croustillant_classifier` et enregistre
     le résultat (PLAT_ANALYSE, PLAT_COMPOSANT, PLAT_CANONIQUE).
 
-    Un plat canonique déjà en base n'est jamais modifié ici : son type a pu être
+    Un plat canonique déjà en base n'est pas modifié ici : son type a pu être
     revu à la main, c'est lui qui fait foi. Seuls les nouveaux plats canoniques
-    sont créés, avec le type proposé par le classifieur.
+    sont créés, avec le type proposé par le classifieur. Seule exception : un plat
+    resté en AUTRE (jamais revu) prend le type d'une occurrence mieux renseignée.
     """
 
     def __init__(self, logger: Logger) -> None:
@@ -114,6 +115,7 @@ class DishAnalyser:
             return
 
         for ordre, c in enumerate(a.components):
+            a_revoir = c.needs_review or c.source in ("head", "none", "hint")
             # ON CONFLICT ... DO UPDATE sans changement réel : renvoie l'IDPC existant
             # sans toucher au type déjà revu
             idpc = await connection.fetchval(
@@ -124,8 +126,19 @@ class DishAnalyser:
                     RETURNING IDPC
                 """,
                 c.key, c.label[:500], c.type if c.type != "INFO" else "AUTRE", c.vegetarian, c.confidence,
-                c.source, c.needs_review or c.source in ("head", "none"), c.review or None,
+                c.source, a_revoir, c.review or None,
             )
+            if c.type not in ("AUTRE", "INFO"):
+                # un plat resté en AUTRE faute de signal (catégorie vague, libellé inconnu) prend le
+                # type d'une occurrence mieux renseignée ; un type revu à la main ne bouge jamais
+                await connection.execute(
+                    """
+                        UPDATE PLAT_CANONIQUE SET TYPE_PLAT = $2, CONFIANCE = $3, SOURCE = $4, A_REVOIR = $5,
+                            REVUE = $6, MIS_A_JOUR = CURRENT_TIMESTAMP
+                        WHERE IDPC = $1 AND TYPE_PLAT = 'AUTRE' AND SOURCE <> 'humain'
+                    """,
+                    idpc, c.type, c.confidence, c.source, a_revoir, c.review or None,
+                )
             await connection.execute(
                 "INSERT INTO PLAT_COMPOSANT (PLATID, ORDRE, IDPC, LIBELLE) VALUES ($1, $2, $3, $4)",
                 platid, ordre, idpc, c.label[:500],

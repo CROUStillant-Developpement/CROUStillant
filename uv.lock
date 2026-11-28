@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.13"
 
 [[package]]
@@ -323,7 +323,7 @@ dev = [{ name = "ruff", specifier = ">=0.16.1" }]
 [[package]]
 name = "croustillant-classifier"
 version = "2.1.0"
-source = { git = "https://github.com/CROUStillant-Developpement/CROUStillantClassifier.git#c9b6beb88715b86363e1a6aab76c853a62dace15" }
+source = { git = "https://github.com/CROUStillant-Developpement/CROUStillantClassifier.git#f07c6382892a27cf10d1f4daef9375bdc5cd6667" }
 
 [[package]]
 name = "discord-py"

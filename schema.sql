@@ -225,7 +225,8 @@ $$;
 -- ("Poulet à la basquaise", "POULET BASQUAISE (maison)" → même plat).
 -- CLE       : clé déterministe calculée par croustillant_classifier
 -- TYPE_PLAT : type par défaut ; le type d'une occurrence est donné par V_COMPOSITION_TYPEE
--- Un plat canonique existant n'est jamais modifié par l'ingestion : un type revu à la main fait foi.
+-- Un plat canonique existant n'est pas modifié par l'ingestion : un type revu à la main fait foi
+-- (sauf un plat resté en AUTRE, jamais revu, qui prend le type d'une occurrence mieux renseignée).
 CREATE TABLE PLAT_CANONIQUE(
     IDPC SERIAL PRIMARY KEY,
     CLE VARCHAR(500) NOT NULL,
