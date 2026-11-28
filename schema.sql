@@ -526,6 +526,7 @@ CREATE INDEX idx_geo_data_region ON GEO_DATA (REGION);
 CREATE INDEX idx_plat_canonique_a_revoir ON PLAT_CANONIQUE (A_REVOIR) WHERE A_REVOIR;
 CREATE INDEX idx_plat_analyse_nature ON PLAT_ANALYSE (NATURE);
 CREATE INDEX idx_plat_composant_idpc ON PLAT_COMPOSANT (IDPC);
+CREATE INDEX idx_composition_platid ON COMPOSITION (PLATID);
 CREATE INDEX idx_plat_allergene_allergene ON PLAT_ALLERGENE (IDALLERGENE);
 CREATE INDEX idx_valeurs_nutritionnelles_kcal ON VALEURS_NUTRITIONNELLES (ENERGIE_KCAL);
 
