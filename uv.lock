@@ -323,7 +323,7 @@ dev = [{ name = "ruff", specifier = ">=0.16.1" }]
 [[package]]
 name = "croustillant-classifier"
 version = "2.1.0"
-source = { git = "https://github.com/CROUStillant-Developpement/CROUStillantClassifier.git#f07c6382892a27cf10d1f4daef9375bdc5cd6667" }
+source = { git = "https://github.com/CROUStillant-Developpement/CROUStillantClassifier.git#926ab01b01e3fca6cee3000336861a3ee29b62dd" }
 
 [[package]]
 name = "discord-py"
