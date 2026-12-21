@@ -447,6 +447,30 @@ CREATE TABLE BUCKET(
 );
 
 
+-- Règles de refus des requêtes (non-respect des conditions d'utilisation de l'API)
+-- Une requête correspondant à une règle active et non expirée est refusée (403).
+--   CIBLE      : IP (CF-Connecting-IP ou IP du client), USER_AGENT, HEADER (HEADER_NOM), API_KEY (X-API-Key)
+--   MODE       : EXACT, CONTIENT, REGEX (sans tenir compte de la casse), CIDR (plage d'IP, CIBLE = IP uniquement)
+--   RAISON     : note interne, jamais renvoyée au client
+--   EXPIRATION : NULL = définitif, sinon refus temporaire jusqu'à cette date
+CREATE TABLE REGLE_REFUS(
+    ID SERIAL PRIMARY KEY,
+    CIBLE VARCHAR(20) NOT NULL,
+    HEADER_NOM VARCHAR(100),
+    MODE VARCHAR(10) NOT NULL DEFAULT 'EXACT',
+    VALEUR TEXT NOT NULL,
+    RAISON TEXT,
+    ACTIF BOOLEAN NOT NULL DEFAULT TRUE,
+    EXPIRATION TIMESTAMP,
+    AJOUT TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT CK_REGLE_REFUS_CIBLE CHECK (CIBLE IN ('IP', 'USER_AGENT', 'HEADER', 'API_KEY')),
+    CONSTRAINT CK_REGLE_REFUS_MODE CHECK (MODE IN ('EXACT', 'CONTIENT', 'REGEX', 'CIDR')),
+    CONSTRAINT CK_REGLE_REFUS_HEADER CHECK ((CIBLE = 'HEADER') = (HEADER_NOM IS NOT NULL)),
+    CONSTRAINT CK_REGLE_REFUS_CIDR CHECK (MODE <> 'CIDR' OR (CIBLE = 'IP' AND VALEUR::CIDR IS NOT NULL)),
+    CONSTRAINT CK_REGLE_REFUS_VALEUR CHECK (VALEUR <> '')
+);
+
+
 -- Sauvegarde des requêtes (partitionnée par mois via CREATED_AT)
 CREATE TABLE REQUESTS_LOGS(
     ID UUID NOT NULL,
